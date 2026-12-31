@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Zamify
+GenericName=Music Recognition
+GenericName[de]=Musikerkennung
+Comment=Identify the music that is playing
+Comment[de]=Erkennt die Musik, die gerade läuft
+Exec=zamify
+Icon=zamify
+Terminal=false
+Categories=Qt;KDE;AudioVideo;Audio;
+Keywords=song;music;identify;recognize;shazam;
+StartupWMClass=zamify
+Actions=Listen;
+
+[Desktop Action Listen]
+Name=Identify Song
+Name[de]=Titel erkennen
+Exec=zamify --listen
+Icon=zamify

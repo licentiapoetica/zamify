@@ -1,0 +1,91 @@
+import QtQuick
+import QtQuick.Templates as T
+import org.kde.kirigami as Kirigami
+
+// Round button whose halo follows the loudness of the recording.
+T.AbstractButton {
+    id: button
+
+    property bool listening: false
+    property real level: 0
+
+    implicitWidth: Kirigami.Units.gridUnit * 9
+    implicitHeight: implicitWidth
+
+    text: listening ? "Stop listening" : "Identify song"
+    Accessible.name: text
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
+
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
+
+    background: Item {
+        Repeater {
+            model: 2
+
+            Rectangle {
+                required property int index
+
+                anchors.centerIn: parent
+                width: button.width
+                height: width
+                radius: width / 2
+                color: Kirigami.Theme.highlightColor
+                opacity: button.listening ? 0.22 - index * 0.1 : 0
+                scale: button.listening ? 1.08 + index * 0.1 + button.level * (0.25 + index * 0.25) : 1
+
+                Behavior on scale {
+                    NumberAnimation { duration: 120; easing.type: Easing.OutQuad }
+                }
+                Behavior on opacity {
+                    NumberAnimation { duration: Kirigami.Units.longDuration }
+                }
+            }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: button.down ? Qt.darker(Kirigami.Theme.highlightColor, 1.15)
+                 : button.hovered ? Qt.lighter(Kirigami.Theme.highlightColor, 1.08)
+                 : Kirigami.Theme.highlightColor
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -Kirigami.Units.smallSpacing
+            radius: width / 2
+            color: "transparent"
+            border.width: 2
+            border.color: Kirigami.Theme.focusColor
+            visible: button.visualFocus
+        }
+    }
+
+    contentItem: Item {
+        Row {
+            anchors.centerIn: parent
+            spacing: button.width * 0.05
+
+            Repeater {
+                model: [0.16, 0.34, 0.5, 0.26, 0.4]
+
+                Rectangle {
+                    required property real modelData
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: button.width * 0.055
+                    height: button.width * modelData * (button.listening ? 0.35 + button.level * 0.9 : 1)
+                    radius: width / 2
+                    color: Kirigami.Theme.highlightedTextColor
+
+                    Behavior on height {
+                        NumberAnimation { duration: 120; easing.type: Easing.OutQuad }
+                    }
+                }
+            }
+        }
+    }
+}
