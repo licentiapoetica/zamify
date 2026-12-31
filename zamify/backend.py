@@ -1,12 +1,36 @@
 """The object the QML interface talks to."""
 
+import shutil
 import sys
 
-from PySide6.QtCore import Property, QObject, QSettings, QUrl, Signal, Slot
+from PySide6.QtCore import Property, QObject, QProcess, QSettings, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices, QGuiApplication
 
 from .history import History
 from .recognizer import DEVICES, Recognizer
+from .service import spotify_app_uri
+
+
+# The native package, Arch's launcher and the Flatpak.
+SPOTIFY_COMMANDS = ("spotify", "spotify-launcher", "com.spotify.Client")
+
+
+def _start_spotify(uri: str) -> bool:
+    """Start the desktop app, or hand the link to it if it is already running.
+
+    It is run directly because "spotify:" links are often not registered with
+    the desktop, which then asks the user to choose an application.
+    """
+    for command in SPOTIFY_COMMANDS:
+        path = shutil.which(command)
+        if path:
+            process = QProcess()
+            process.setProgram(path)
+            process.setArguments([uri])
+            started = process.startDetached()
+            if started[0] if isinstance(started, tuple) else started:
+                return True
+    return False
 
 
 class Backend(QObject):
@@ -99,6 +123,13 @@ class Backend(QObject):
     def openUrl(self, url):
         if url.startswith("https://"):
             QDesktopServices.openUrl(QUrl(url))
+
+    @Slot(str)
+    def openSpotify(self, url):
+        """Open a Spotify search in the desktop app, or on the web without it."""
+        uri = spotify_app_uri(url)
+        if not (uri and _start_spotify(uri)):
+            self.openUrl(url)
 
     @Slot(str)
     def copy(self, text):

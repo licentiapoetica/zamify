@@ -51,6 +51,10 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual((track["title"], track["artist"], track["album"]), ("A&B", "C", "D"))
         self.assertEqual(track["shazamUrl"], "")
         self.assertTrue(track["youtubeUrl"].endswith("C%20A%26B"))
+        self.assertEqual(service.spotify_app_uri(track["spotifyUrl"]), "spotify:search:C%20A%26B")
+
+    def test_only_spotify_searches_become_app_links(self):
+        self.assertEqual(service.spotify_app_uri("https://example.com/search/x"), "")
 
     def test_no_match_and_garbage(self):
         self.assertIsNone(service.parse_response('{"matches": []}'))

@@ -148,7 +148,7 @@ Kirigami.Page {
             }
             QQC2.Button {
                 text: "Spotify"
-                onClicked: page.backend.openUrl(page.track.spotifyUrl)
+                onClicked: page.backend.openSpotify(page.track.spotifyUrl)
             }
             QQC2.Button {
                 text: "Shazam"

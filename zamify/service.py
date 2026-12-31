@@ -5,6 +5,8 @@ import time
 import uuid
 from urllib.parse import quote
 
+SPOTIFY_SEARCH = "https://open.spotify.com/search/"
+
 HEADERS = {
     "Content-Type": "application/json",
     "Accept": "application/json",
@@ -40,6 +42,13 @@ def _web_url(value) -> str:
     return value if isinstance(value, str) and value.startswith("https://") else ""
 
 
+def spotify_app_uri(url: str) -> str:
+    """The desktop app's equivalent of a Spotify web search, or "" if it is none."""
+    if not url.startswith(SPOTIFY_SEARCH):
+        return ""
+    return "spotify:search:" + url.removeprefix(SPOTIFY_SEARCH)
+
+
 def parse_response(payload: bytes) -> dict | None:
     """Extract the matched track, or None if the service knew no match.
 
@@ -71,5 +80,5 @@ def parse_response(payload: bytes) -> dict | None:
         "cover": _web_url(images.get("coverarthq") or images.get("coverart")),
         "shazamUrl": _web_url(track.get("url")),
         "youtubeUrl": f"https://www.youtube.com/results?search_query={query}",
-        "spotifyUrl": f"https://open.spotify.com/search/{query}",
+        "spotifyUrl": SPOTIFY_SEARCH + query,
     }
