@@ -7,7 +7,7 @@ import signal
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QStandardPaths, QTimer, QUrl
+from PySide6.QtCore import QLoggingCategory, QStandardPaths, QTimer, QUrl
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtQml import QQmlApplicationEngine
@@ -44,12 +44,20 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"Zamify {__version__}")
     args = parser.parse_args()
 
+    # Qt lacks a method that newer AT-SPI versions ask for, and warns each time.
+    QLoggingCategory.setFilterRules("qt.accessibility.atspi.warning=false")
+
     app = QApplication(sys.argv[:1])
     app.setApplicationName("zamify")
     app.setOrganizationName("zamify")
     app.setApplicationDisplayName("Zamify")
     app.setApplicationVersion(__version__)
-    app.setDesktopFileName("zamify")
+    # The desktop portal rejects ids without an installed desktop file, which is
+    # the case when running from the source folder.
+    if QStandardPaths.locate(
+        QStandardPaths.StandardLocation.ApplicationsLocation, "zamify.desktop"
+    ):
+        app.setDesktopFileName("zamify")
     icon = QIcon.fromTheme("zamify", QIcon(str(HERE / "zamify.svg")))
     app.setWindowIcon(icon)
 

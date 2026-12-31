@@ -15,14 +15,20 @@ Kirigami.ApplicationWindow {
 
     // One page at a time, also in wide windows.
     pageStack.defaultColumnWidth: width
-    pageStack.initialPage: listenPage
+    pageStack.initialPage: ListenPage {
+        backend: root.backend
+        onHistoryRequested: root.pageStack.push(historyPage.createObject(root.pageStack))
+    }
 
-    Component {
-        id: listenPage
+    // Qt warns about pages created without a visual parent, which is what
+    // Kirigami does when given a Component. So the history page is created
+    // here, and destroyed once it has left the stack.
+    Connections {
+        target: root.pageStack
 
-        ListenPage {
-            backend: root.backend
-            onHistoryRequested: root.pageStack.push(historyPage)
+        function onPageRemoved(page) {
+            if (page !== root.pageStack.initialPage)
+                page.destroy();
         }
     }
 
