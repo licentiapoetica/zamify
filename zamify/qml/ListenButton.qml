@@ -9,6 +9,14 @@ T.AbstractButton {
     property bool listening: false
     property real level: 0
 
+    // The colors of the app icon, zamify.svg.
+    readonly property color topColor: "#fb923c"
+    readonly property color bottomColor: "#ea580c"
+
+    function shade(base: color): color {
+        return down ? Qt.darker(base, 1.15) : hovered ? Qt.lighter(base, 1.08) : base;
+    }
+
     implicitWidth: Kirigami.Units.gridUnit * 9
     implicitHeight: implicitWidth
 
@@ -32,7 +40,7 @@ T.AbstractButton {
                 width: button.width
                 height: width
                 radius: width / 2
-                color: Kirigami.Theme.highlightColor
+                color: button.bottomColor
                 opacity: button.listening ? 0.22 - index * 0.1 : 0
                 scale: button.listening ? 1.08 + index * 0.1 + button.level * (0.25 + index * 0.25) : 1
 
@@ -48,9 +56,10 @@ T.AbstractButton {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: button.down ? Qt.darker(Kirigami.Theme.highlightColor, 1.15)
-                 : button.hovered ? Qt.lighter(Kirigami.Theme.highlightColor, 1.08)
-                 : Kirigami.Theme.highlightColor
+            gradient: Gradient {
+                GradientStop { position: 0; color: button.shade(button.topColor) }
+                GradientStop { position: 1; color: button.shade(button.bottomColor) }
+            }
         }
 
         Rectangle {
@@ -59,7 +68,7 @@ T.AbstractButton {
             radius: width / 2
             color: "transparent"
             border.width: 2
-            border.color: Kirigami.Theme.focusColor
+            border.color: button.topColor
             visible: button.visualFocus
         }
     }
@@ -79,7 +88,7 @@ T.AbstractButton {
                     width: button.width * 0.055
                     height: button.width * modelData * (button.listening ? 0.35 + button.level * 0.9 : 1)
                     radius: width / 2
-                    color: Kirigami.Theme.highlightedTextColor
+                    color: "white"
 
                     Behavior on height {
                         NumberAnimation { duration: 120; easing.type: Easing.OutQuad }
