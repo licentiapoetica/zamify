@@ -36,4 +36,9 @@ EOF
 chmod +x "$bin"
 # An absolute path works even where ~/.local/bin is not in the session's PATH.
 sed "s|^Exec=zamify|Exec=\"$bin\"|" "$here/data/zamify.desktop" >"$desktop"
+# A running Plasma session remembers which icons are missing and what they looked
+# like. Outdate the theme's icon cache and tell the session to load icons again.
+touch "$prefix/share/icons/hicolor"
+dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 \
+    2>/dev/null || true
 echo "Installed. Start Zamify from the application launcher or run: $bin"
